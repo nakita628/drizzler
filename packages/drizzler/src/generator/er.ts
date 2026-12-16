@@ -1,26 +1,30 @@
-import { autoLayout } from "../diagram/layout.js";
-import { svgToPng } from "../diagram/png.js";
-import { renderDiagramSvg } from "../diagram/svg.js";
-import { withRasterFonts } from "../diagram/text.js";
+import { renderPng, renderSvg } from "er-chart";
+import type { DiagramTheme, WireStyle } from "er-chart";
 import { diagramSchema } from "../helper/index.js";
-import type { DiagramTheme } from "../types/index.js";
 
 type Schema = ReturnType<typeof diagramSchema>;
 
+/** How a drawing is drawn: its colours, and how its wires run. Light and curved when left out. */
+export type DiagramStyle = {
+  readonly theme?: DiagramTheme;
+  readonly wireStyle?: WireStyle;
+};
+
 /**
- * Draws a parsed schema, laid out automatically, as an SVG document.
+ * Draws a parsed schema, laid out automatically, as an SVG document. The drawing is er-chart's,
+ * the one the studio's canvas shows.
  *
  * @param schema - the tables, relations and enums to draw
- * @param theme - the colour scheme, light by default
+ * @param style - the colour scheme, light by default, and how the wires run, curved by default
  * @returns the SVG document
  */
-export function schemaSvg(schema: Schema, theme: DiagramTheme = "light") {
-  return renderDiagramSvg({ ...schema, positions: autoLayout(schema), theme });
+export function schemaSvg(schema: Schema, style: DiagramStyle = {}) {
+  return renderSvg({ ...schema, ...style });
 }
 
 /** The ER diagram of a Drizzle schema, laid out automatically, as an SVG document. */
-export function erSvg(code: readonly string[], theme: DiagramTheme = "light") {
-  return schemaSvg(diagramSchema(code), theme);
+export function erSvg(code: readonly string[], style: DiagramStyle = {}) {
+  return schemaSvg(diagramSchema(code), style);
 }
 
 /**
@@ -42,10 +46,10 @@ export function neighborhood(schema: Schema, table: string): Schema {
 }
 
 /**
- * The same drawing rasterised to PNG at 2x. The font stacks put CJK first:
- * resvg draws nothing for a family that lacks a glyph, where a browser falls
+ * The same drawing rasterised to PNG at 2x. er-chart swaps the font stacks for the ones that put
+ * CJK first: its rasteriser draws nothing for a family that lacks a glyph, where a browser falls
  * back one glyph at a time.
  */
-export function erPng(code: readonly string[], theme: DiagramTheme = "light") {
-  return svgToPng(withRasterFonts(erSvg(code, theme)));
+export function erPng(code: readonly string[], style: DiagramStyle = {}): Uint8Array {
+  return renderPng({ ...diagramSchema(code), ...style });
 }

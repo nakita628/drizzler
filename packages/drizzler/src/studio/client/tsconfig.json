@@ -5,6 +5,10 @@
     "moduleResolution": "bundler",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node"],
+    // The client takes the API's types from the server, whose ER generator draws a PNG with
+    // er-chart's Node build: its declarations are read as Node reads them, so that import checks.
+    // What the browser bundle loads is Vite's to resolve (er-chart's WebAssembly build).
+    "customConditions": ["node"],
     "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,

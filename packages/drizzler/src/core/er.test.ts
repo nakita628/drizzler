@@ -77,7 +77,7 @@ describe("E2E: ER diagram generation", () => {
 
   it("draws the dark palette with --theme dark", async () => {
     const output = path.join(tmpdir, "er.svg");
-    await runEffect(drizzlerER(stripImports(singleTableSchema), output, "dark"));
+    await runEffect(drizzlerER(stripImports(singleTableSchema), output, { theme: "dark" }));
 
     expect(fs.readFileSync(output, "utf8")).toContain("#0f1117");
   });

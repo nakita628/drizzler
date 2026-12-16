@@ -42,6 +42,11 @@ function studioApi(): Plugin {
   };
 }
 
+const MONACO_CHUNK = "monaco";
+// er-chart in the browser is one WebAssembly module carried inside its JavaScript: the pages that
+// draw the ER diagram load it, and there is nothing in it to split.
+const ER_CHART_CHUNK = "er-chart";
+
 // The plugins are typed against the `vite` they were built for, which vite-plus re-exports under
 // its own types; comparing the two structurally overflows the checker, so each is checked to be a
 // plugin object at runtime instead.
@@ -77,5 +82,17 @@ export default defineConfig({
     // Monaco's core is one large chunk that only the editor pages load; it cannot be split
     // further, since its services register themselves in module order.
     chunkSizeWarningLimit: 4096,
+    // er-chart's WebAssembly build is loaded with a top-level `await`.
+    target: "es2022",
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: MONACO_CHUNK, test: /node_modules[\\/]monaco-editor[\\/]/u },
+            { name: ER_CHART_CHUNK, test: /node_modules[\\/]er-chart[\\/]/u },
+          ],
+        },
+      },
+    },
   },
 });

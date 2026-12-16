@@ -50,13 +50,14 @@
     "fix": "vp check --fix"
   },
   "dependencies": {
-    "@dagrejs/dagre": "^3.1.3",
     "@effect/platform-node": "^4.1.1",
     "@faker-js/faker": "^10.6.0",
     "@hono/node-server": "^2.1.5",
     "@hono/zod-openapi": "^1.6.3",
-    "@resvg/resvg-js": "^2.6.2",
+    "drizzle-orm": "1.0.0-rc.5",
     "effect": "^4.1.1",
+    "er-chart": "^0.2.0",
+    "er-sql": "^0.1.1",
     "hono": "^4.13.16",
     "oxc-parser": "^0.156.0",
     "oxfmt": "^0.75.0",
@@ -90,7 +91,10 @@
     "@typespec/openapi3": "^1.18.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@xyflow/react": "^12.12.0",
-    "drizzle-orm": "1.0.0-rc.5",
+    "er-chart-react": "^0.3.0",
+    "er-data-react": "^0.2.0",
+    "er-sql-react": "^0.1.1",
+    "er-studio-react": "^0.1.3",
     "hono-takibi": "^0.29.0",
     "monaco-editor": "^0.57.0",
     "react": "^19.3.1",
@@ -101,13 +105,5 @@
     "typescript": "^6.0.3",
     "typespeclint": "^0.0.1",
     "zustand": "^5.0.16"
-  },
-  "peerDependencies": {
-    "drizzle-orm": ">=1.0.0-rc.5"
-  },
-  "peerDependenciesMeta": {
-    "drizzle-orm": {
-      "optional": true
-    }
   }
 }

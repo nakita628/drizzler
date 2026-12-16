@@ -1,9 +1,9 @@
 import { Button, Chip, Tooltip, toast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
+import { SplitPane } from "er-studio-react";
 import type { editor as MonacoEditor } from "monaco-editor/editor/editor.api.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuSave, LuSparkles } from "react-icons/lu";
-import { SplitPane } from "../../components/split-pane.js";
 import {
   getSchemaQueryKey,
   useLanguage,
@@ -17,8 +17,8 @@ import { problemMessage } from "../../lib/problem.js";
 import { CodeEditor } from "./code-editor.js";
 import { SCHEMA_MODEL, setLanguageEnabled, setTypeMarkers } from "./language.js";
 import { bindFormatter, setParseMarker } from "./monaco.js";
-import { SchemaCanvas } from "../diagram/canvas.js";
-import type { CanvasSchema } from "../diagram/types.js";
+import type { ApiCanvasSchema } from "../schema/canvas-schema.js";
+import { SchemaCanvas } from "../schema/schema-view.js";
 import type { ParseError } from "./save-status.js";
 import { saveStatus } from "./save-status.js";
 
@@ -52,7 +52,7 @@ export function DrizzleView({
   const [text, setText] = useState<string | null>(null);
   const [base, setBase] = useState<string | null>(null);
   const [onDisk, setOnDisk] = useState<string | null>(null);
-  const [diagram, setDiagram] = useState<CanvasSchema | null>(null);
+  const [diagram, setDiagram] = useState<ApiCanvasSchema | null>(null);
   const [cursorLine, setCursorLine] = useState(1);
   const [parseError, setParseError] = useState<ParseError | null>(null);
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);

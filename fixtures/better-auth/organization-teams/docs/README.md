@@ -595,6 +595,8 @@ where "account"."id" = $1
 
 ### verification
 
+![verification](tables/verification.svg)
+
 | Column                     | Type        | Constraints | Default                        | Description |
 | -------------------------- | ----------- | ----------- | ------------------------------ | ----------- |
 | `id`                       | `text`      | PK NOT NULL |                                |             |

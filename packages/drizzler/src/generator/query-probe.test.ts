@@ -13,19 +13,48 @@ describe("makeProbeModule", () => {
       dialect: "pg",
       fileUrls: ["file:///app/a.ts", "file:///app/b.ts"],
       examples,
+      resolve: (specifier) => `file:///drizzler/node_modules/${specifier}/index.js`,
+      kit: "file:///app/node_modules/drizzle-kit/payload-postgres.mjs",
     });
-    expect(source).toContain('import { drizzle as __drizzle } from "drizzle-orm/pg-proxy";');
+    expect(source).toContain(
+      'import * as __orm from "file:///drizzler/node_modules/drizzle-orm/index.js";',
+    );
+    expect(source).toContain(
+      'import { drizzle as __drizzle } from "file:///drizzler/node_modules/drizzle-orm/pg-proxy/index.js";',
+    );
     expect(source).toContain('import * as __s0 from "file:///app/a.ts";');
     expect(source).toContain('import * as __s1 from "file:///app/b.ts";');
     expect(source).toContain("const __schema = Object.assign({}, __s0, __s1);");
     expect(source).toContain("const { users, posts } = __schema;");
     expect(source).toContain("  __sql(() => db.select().from(posts).limit(1)),");
-    expect(source).toContain('await import("drizzle-kit/payload/postgres")');
+    expect(source).toContain(
+      'await import("file:///app/node_modules/drizzle-kit/payload-postgres.mjs")',
+    );
     // Before the schema loads, so a library seeding itself from Math.random gets one seed (#62).
-    expect(source.indexOf("Math.random=()=>0.5")).toBeLessThan(source.indexOf("file:///app/a.ts"));
+    expect(source.indexOf(encodeURIComponent("Math.random=()=>0.5"))).toBeLessThan(
+      source.indexOf("file:///app/a.ts"),
+    );
     // And Web Crypto, which cuid2's init() draws its counter and fingerprint from (#68).
-    expect(source.indexOf("'getRandomValues'")).toBeLessThan(source.indexOf("file:///app/a.ts"));
+    expect(source.indexOf(encodeURIComponent("'getRandomValues'"))).toBeLessThan(
+      source.indexOf("file:///app/a.ts"),
+    );
     expect(source).toContain("  delete globalThis.crypto.getRandomValues;");
+  });
+});
+
+describe("makeProbeModule, without a drizzle-kit in the project", () => {
+  it("says so in place of the tables' definitions, and imports no kit", () => {
+    const source = makeProbeModule({
+      dialect: "sqlite",
+      fileUrls: ["file:///app/a.ts"],
+      examples,
+      resolve: (specifier) => `file:///drizzler/node_modules/${specifier}/index.js`,
+      kit: null,
+    });
+    expect(source).toContain(
+      'export const ddl = { statements: [], error: "drizzle-kit is not installed in the project" };',
+    );
+    expect(source).not.toContain("generateMigration");
   });
 });
 

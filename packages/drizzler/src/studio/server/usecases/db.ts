@@ -1,8 +1,7 @@
 import { Duration, Effect } from "effect";
 import { durationMs } from "../../../helper/duration.js";
-import { analyze, paramsByStatement, splitStatements } from "../../../sql/index.js";
+import { analyze, explainStatement, paramsByStatement, planOf, splitStatements } from "er-sql";
 import * as DocsDomain from "../domain/docs.js";
-import * as PlanDomain from "../domain/plan.js";
 import * as QueryDomain from "../domain/query.js";
 import * as SqlDomain from "../domain/sql.js";
 import type { CellValue } from "../domain/sql.js";
@@ -67,18 +66,6 @@ export function readStatus() {
   return Effect.gen(function* () {
     return { ...getStudio().database.status, tables: yield* tables() };
   });
-}
-
-/** The plan an EXPLAIN gave, read as the dialect writes it. */
-/**
- * The plan's JSON document parsed when the driver handed it back as text (MySQL does); text that
- * is not JSON is passed on as it is, and the plan shows no steps.
- */
-function parsedDocument(document: unknown) {
-  if (typeof document !== "string") return Effect.succeed(document);
-  return Effect.try((): unknown => JSON.parse(document)).pipe(
-    Effect.catch((error) => Effect.as(Effect.logWarning("the plan is not JSON", error), document)),
-  );
 }
 
 /**
@@ -401,10 +388,8 @@ export function runSql(input: { readonly sql: string; readonly params: readonly 
  * ```mermaid
  * sequenceDiagram
  *   participant U as DbUseCase
- *   participant S as sql
- *   participant D as SqlDomain
+ *   participant S as er-sql
  *   participant B as Driver
- *   participant L as PlanDomain
  *   alt no database
  *     U-->>U: DatabaseUnavailableError
  *   end
@@ -412,11 +397,11 @@ export function runSql(input: { readonly sql: string; readonly params: readonly 
  *   alt no statement
  *     U-->>U: InvalidInputError
  *   end
- *   U->>D: makeExplainStatement
+ *   U->>S: explainStatement(dialect, first)
  *   U->>B: query(explain)
  *   B-->>U: rows
- *   U->>L: makePlanDocument, parsed when text, then makePlan
- *   L-->>U: nodes, raw
+ *   U->>S: planOf(dialect, rows)
+ *   S-->>U: dialect, nodes, raw
  * ```
  */
 export function explainSql(input: { readonly sql: string; readonly params: readonly CellValue[] }) {
@@ -428,14 +413,11 @@ export function explainSql(input: { readonly sql: string; readonly params: reado
       input.params.map((value) => SqlDomain.makeParam({ dialect: db.dialect, value })),
     )[0];
     const { rows } = yield* db.query({
-      sql: SqlDomain.makeExplainStatement({ dialect: db.dialect, sql: first }),
+      sql: explainStatement(db.dialect, first),
       params: params ?? [],
     });
-    const document = yield* parsedDocument(
-      PlanDomain.makePlanDocument({ dialect: db.dialect, rows }),
-    );
-    const plan = PlanDomain.makePlan({ dialect: db.dialect, rows, document });
-    return { dialect: db.dialect, nodes: [...plan.nodes], raw: plan.raw };
+    const plan = planOf(db.dialect, rows);
+    return { dialect: plan.dialect, nodes: [...plan.nodes], raw: plan.raw };
   });
 }
 

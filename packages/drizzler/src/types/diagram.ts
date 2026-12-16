@@ -1,23 +1,6 @@
-// The shapes the ER diagram is drawn from and drawn with, shared by the renderer (src/diagram), the
-// generator that writes it out, and the studio, which draws the same SVG in the browser.
-export type Point = { readonly x: number; readonly y: number };
-
-export type Box = {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-};
-
-/** A wire's path: the corners it turns at, from where it leaves a card to where it comes into one. */
-export type Route = readonly Point[];
-
-/** Where a block's top-left corner sits on the canvas. */
-export type Position = Point;
-
-export type LayoutPositions = Readonly<Record<string, Position>>;
-
-export type DiagramTheme = "light" | "dark";
+// The words the ER model of a schema is described in, shared by what reads a Drizzle schema, the
+// generators that write it out and the studio. The drawing itself is er-chart's, which takes these
+// shapes as they are.
 
 /** A block attribute of a model: `@@id`, `@@unique`, `@@index` or `@@fulltext`. */
 export type DiagramIndex = {
@@ -29,38 +12,6 @@ export type DiagramIndex = {
   readonly using?: string | null;
   /** An index on an expression: its text, with each column it reads in its place. */
   readonly expression?: readonly (string | { readonly field: string })[];
-};
-
-/** What the layout needs of a field to size the row it takes. */
-export type DiagramField = {
-  readonly kind: string;
-  readonly type?: string;
-  readonly documentation: string | null;
-  readonly attributes?: readonly string[];
-};
-
-/** What the layout needs of a model to size its card. */
-export type DiagramModel = {
-  readonly documentation?: string | null;
-  readonly fields: readonly DiagramField[];
-  readonly indexes?: readonly DiagramIndex[];
-};
-
-/** What the layout needs of an enum to size its card. */
-export type DiagramEnum = {
-  readonly name: string;
-  readonly documentation?: string | null;
-  readonly values: readonly unknown[];
-};
-
-/** What the layout places: the blocks, and which of them the relations tie together. */
-export type DiagramSchema = {
-  readonly models: readonly (DiagramModel & { readonly name: string })[];
-  readonly relations: readonly {
-    readonly from: { readonly model: string };
-    readonly to: { readonly model: string };
-  }[];
-  readonly enums?: readonly DiagramEnum[];
 };
 
 export type Cardinality = "zero-one" | "one" | "zero-many" | "many";
@@ -144,13 +95,4 @@ type RelationEnd = {
   /** Every column of a composite key, in order; left out for a key of one column. */
   readonly fields?: readonly string[];
   readonly cardinality: Cardinality;
-};
-
-/** Everything a drawing is made from: the schema, where each block sits, and the theme. */
-export type DiagramInput = {
-  readonly models: readonly SchemaModel[];
-  readonly relations: readonly SchemaRelation[];
-  readonly enums?: readonly SchemaEnum[];
-  readonly positions: LayoutPositions;
-  readonly theme?: DiagramTheme;
 };

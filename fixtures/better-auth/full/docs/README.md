@@ -719,6 +719,8 @@ where "account"."id" = $1
 
 ### verification
 
+![verification](tables/verification.svg)
+
 | Column                     | Type        | Constraints | Default                        | Description |
 | -------------------------- | ----------- | ----------- | ------------------------------ | ----------- |
 | `id`                       | `text`      | PK NOT NULL |                                |             |
@@ -846,6 +848,8 @@ where "verification"."id" = $1
 ### deviceCode
 
 Table `device_code`.
+
+![deviceCode](tables/deviceCode.svg)
 
 | Column                                 | Type        | Constraints | Default | Description |
 | -------------------------------------- | ----------- | ----------- | ------- | ----------- |
@@ -984,6 +988,8 @@ where "device_code"."id" = $1
 <a id="table-jwks"></a>
 
 ### jwks
+
+![jwks](tables/jwks.svg)
 
 | Column                       | Type        | Constraints | Default | Description |
 | ---------------------------- | ----------- | ----------- | ------- | ----------- |

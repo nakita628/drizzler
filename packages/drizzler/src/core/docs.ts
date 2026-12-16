@@ -11,6 +11,7 @@ import {
   queryExamples,
   staleDiagrams,
 } from "../generator/index.js";
+import type { DiagramStyle } from "../generator/index.js";
 import { diagramSchema } from "../helper/index.js";
 
 // The diagrams of tables that are gone, so a docs directory written again holds no stale one.
@@ -30,16 +31,17 @@ function removeStaleDiagrams(input: { readonly dir: string; readonly keep: Reado
  *
  * @param code - the schema's source lines, without their imports
  * @param output - the directory to write into, made when it is not there
- * @param theme - the colour scheme of the ER diagram, light by default
+ * @param style - the colour scheme of the ER diagrams, light by default, and how their wires
+ *   run, curved by default
  * @param files - every file the schema is made of; given, the schema is loaded, each table's
- *   queries are shown with the SQL drizzle-orm builds for them and its definition as drizzle-kit
- *   writes it
+ *   queries are shown with the SQL drizzler's drizzle-orm builds for them and its definition as
+ *   the project's drizzle-kit writes it
  * @returns an Effect that writes the files: their paths, and what was left out and why
  */
 export function drizzlerDocs(
   code: string[],
   output: string,
-  theme?: "light" | "dark",
+  style?: DiagramStyle,
   files: readonly string[] = [],
 ) {
   return Effect.gen(function* () {
@@ -57,7 +59,7 @@ export function drizzlerDocs(
     const readme = yield* fmtMarkdown(
       docsMarkdown(code, { queries: loaded.queries, ddl: loaded.ddl }),
     );
-    const diagrams = docsDiagrams(diagramSchema(code), theme);
+    const diagrams = docsDiagrams(diagramSchema(code), style);
     yield* removeStaleDiagrams({
       dir: path.join(output, DOCS_FILES.tables),
       keep: new Set(diagrams.slice(1).map(([file]) => path.basename(file))),

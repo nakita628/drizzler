@@ -1,26 +1,28 @@
 import { Button, Kbd, Tabs } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { ResultTable } from "er-data-react";
+import {
+  bindValues,
+  ColumnsView,
+  FlowView,
+  paramInputsOf,
+  ParamsPanel,
+  PlanView,
+  SqlEditor,
+  TypeView,
+} from "er-sql-react";
+import { copyText, DiagnosticsList, rowSummary, SplitPane, useDebounced } from "er-studio-react";
 import { useCallback, useMemo, useState } from "react";
 import { LuPlay } from "react-icons/lu";
-
-import { DiagnosticsList } from "../../components/diagnostics-list.js";
-import { ResultTable } from "../../components/result-table.js";
-import { SplitPane } from "../../components/split-pane.js";
-import { useDebounced } from "../../lib/debounce.js";
 import { getDbKey, useDb, usePostDbExplain, usePostDbSql } from "../../hooks/index.js";
-import { SchemaCanvas } from "../diagram/canvas.js";
-import { useSavedDiagram } from "../diagram/saved-diagram.js";
+import { useUiStore } from "../../lib/store.js";
+import { useSavedDiagram } from "../schema/saved-diagram.js";
+import { SchemaCanvas } from "../schema/schema-view.js";
 import { useAnalysis } from "./analysis.js";
-import { ColumnsView } from "./columns-view.js";
-import { canvasHighlight, highlightOf, modelOfTable } from "./highlight.js";
+import { highlightOf, modelOfTable } from "./highlight.js";
 import type { Tab } from "./labels.js";
-import { editorTables, rowSummary, statementLabel, tabOf, textToRun } from "./labels.js";
-import { FlowView } from "./flow-view.js";
-import { ParamsPanel } from "./params-panel.js";
-import { bindValues, paramInputsOf } from "./params.js";
-import { PlanView } from "./plan-view.js";
-import { SqlEditor } from "./sql-editor.js";
-import { TypeView } from "./type-view.js";
+import { editorTables, statementLabel, tabOf, textToRun } from "./labels.js";
 
 // How the page is shared out: the editor beside the schema, and the editor above the views.
 const PANES_KEY = "drizzler-studio:sql-panes";
@@ -30,6 +32,11 @@ const ANALYZE_DEBOUNCE_MS = 250;
 function problemDetail(error: unknown) {
   if (error instanceof Error) return error.message;
   return "The statement could not be run.";
+}
+
+/** Puts the inferred types on the clipboard, and says so. */
+function copyTypes(snippet: string) {
+  copyText(snippet, "Types");
 }
 
 /** The SQL page: the editor and what the analysis says on the left, the tables it runs against on the right. */
@@ -42,6 +49,8 @@ export function SqlView({
   readonly initialParams: readonly (string | number | boolean | null)[];
 }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const theme = useUiStore((s) => s.theme);
   const database = useDb().data ?? null;
   const { snapshot, schema } = useSavedDiagram();
   // The editor is empty on every visit, unless a page hands a statement over (the Query
@@ -75,13 +84,18 @@ export function SqlView({
   // made to redraw its marks) on every keystroke.
   const diagnostics = useMemo(() => statement?.diagnostics ?? [], [statement]);
 
-  const touched = useMemo(
-    () => canvasHighlight(highlightOf(statement), schema),
-    [statement, schema],
-  );
+  const touched = useMemo(() => highlightOf(statement), [statement]);
 
-  // The database knows tables by their names; the pages know them by their exports.
-  const modelOf = useCallback((table: string) => modelOfTable(schema, table), [schema]);
+  // The database knows tables by their names; the pages know them by their exports. A table no
+  // export declares (a CTE, a table of another schema) has no page to open.
+  const onOpenTable = useCallback(
+    (table: string) => {
+      const name = modelOfTable(schema, table);
+      if (name === null) return;
+      void navigate({ to: "/tables/$name", params: { name }, search: {} });
+    },
+    [schema, navigate],
+  );
 
   const run = usePostDbSql({
     mutation: {
@@ -133,12 +147,18 @@ export function SqlView({
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="border-b border-line bg-surface-2 px-4 py-1.5 text-code text-muted">
           {result.columns.length > 0
-            ? rowSummary(result.rows.length, result.rowCount)
+            ? // Only the first page of a large result is sent: the summary says so, not a wrong total.
+              rowSummary({ result: result.rows, rowCount: result.rowCount })
             : `${result.rowCount} ${result.rowCount === 1 ? "row" : "rows"} affected`}{" "}
           · {result.durationMs} ms
         </div>
         {result.columns.length > 0 ? (
-          <ResultTable columns={result.columns} rows={result.rows} />
+          <ResultTable
+            columns={result.columns}
+            rows={result.rows}
+            theme={theme}
+            fileName="result"
+          />
         ) : null}
       </div>
     );
@@ -165,6 +185,7 @@ export function SqlView({
           tables={tables}
           highlight={highlight}
           diagnostics={diagnostics}
+          theme={theme}
         />
       </div>
       <ParamsPanel
@@ -228,12 +249,15 @@ export function SqlView({
           edges={statement?.edges ?? []}
           selected={selectedNode}
           onSelect={setSelectedNode}
+          theme={theme}
         />
       ) : null}
       {tab === "columns" && statement !== null ? (
-        <ColumnsView statement={statement} modelOf={modelOf} />
+        <ColumnsView statement={statement} onOpenTable={onOpenTable} />
       ) : null}
-      {tab === "type" && statement !== null ? <TypeView statement={statement} /> : null}
+      {tab === "type" && statement !== null ? (
+        <TypeView statement={statement} onCopy={copyTypes} />
+      ) : null}
       {tab === "result" ? resultPane() : null}
       {tab === "plan" ? (
         <PlanView

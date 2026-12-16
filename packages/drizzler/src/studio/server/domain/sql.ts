@@ -787,32 +787,6 @@ export function makeDeleteStatement(input: z.infer<typeof MakeDeleteStatementInp
   };
 }
 
-const MakeExplainStatementInput = z
-  .object({
-    dialect: Dialect,
-    sql: z.string().meta({ description: "The statement to explain", example: "SELECT 1" }),
-  })
-  .readonly()
-  .meta({ description: "A statement and the dialect whose EXPLAIN syntax to use" });
-
-/**
- * The EXPLAIN form each database answers with a machine-readable plan; a trailing `;` is dropped.
- *
- * @param input - The `dialect` and the `sql` statement to explain.
- * @returns The EXPLAIN statement.
- * @example
- * ```ts
- * makeExplainStatement({ dialect: "postgresql", sql: "SELECT 1;" });
- * // => "EXPLAIN (FORMAT JSON) SELECT 1"
- * ```
- */
-export function makeExplainStatement(input: z.infer<typeof MakeExplainStatementInput>) {
-  const body = input.sql.trim().replace(/;\s*$/u, "");
-  if (input.dialect === "postgresql") return `EXPLAIN (FORMAT JSON) ${body}`;
-  if (input.dialect === "mysql") return `EXPLAIN FORMAT=JSON ${body}`;
-  return `EXPLAIN QUERY PLAN ${body}`;
-}
-
 /** The type an enum column is stored as, per dialect. */
 const ENUM_COLUMN_TYPES = { postgresql: "text", mysql: "enum", sqlite: "TEXT" } as const;
 
