@@ -2,10 +2,18 @@ import { Button, Kbd, toast, Tooltip } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { editor as MonacoEditor } from "monaco-editor/editor/editor.api.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ConfirmDialog } from "er-data-react";
+import {
+  CopyButton,
+  copyText,
+  loadString,
+  ResultPane,
+  saveString,
+  SplitPane,
+} from "er-studio-react";
+import type { RunResult, SqlPreview } from "er-studio-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuCopy, LuPlay, LuWandSparkles } from "react-icons/lu";
-import { ConfirmDialog } from "../../components/confirm-dialog.js";
-import { SplitPane } from "../../components/split-pane.js";
 import {
   getDbKey,
   useDb,
@@ -14,14 +22,12 @@ import {
   usePostFormat,
   usePostLanguageDiagnostics,
 } from "../../hooks/index.js";
-import { copyText } from "../../lib/copy.js";
 import { problemMessage } from "../../lib/problem.js";
-import { loadString, saveString } from "../../lib/storage.js";
-import { useSavedDiagram } from "../diagram/saved-diagram.js";
+import { useUiStore } from "../../lib/store.js";
+import { useSavedDiagram } from "../schema/saved-diagram.js";
 import { CodeEditor } from "../editor/code-editor.js";
 import { QUERY_MODEL, setLanguageEnabled, setTypeMarkers } from "../editor/language.js";
 import { bindFormatter } from "../editor/monaco.js";
-import { ResultPane } from "./result-pane.js";
 import { QuerySchemaPane } from "./schema-pane.js";
 import { useTouched } from "./touched.js";
 import type { TouchedTable } from "./touched.js";
@@ -39,6 +45,43 @@ export function presetQuery(code: string) {
   saveString(CODE_KEY, `${code}\n`);
 }
 
+function copyButton(text: string, what: string) {
+  return <CopyButton text={text} what={what} />;
+}
+
+/** What a run answered with: the value, the message when the query threw, the statements it sent. */
+type Answer = {
+  readonly result: unknown;
+  readonly error: string | null;
+  readonly statements: RunResult["statements"];
+  readonly durationMs: number;
+};
+
+/**
+ * The run as er-studio-react's result pane reads it; nothing for a query that threw, whose
+ * message the pane shows instead. A list is counted by its rows, any other value is one value.
+ */
+function shownResult(answer: Answer | null): RunResult | null {
+  if (answer === null || answer.error !== null) return null;
+  return {
+    result: answer.result,
+    rowCount: Array.isArray(answer.result) ? answer.result.length : null,
+    durationMs: answer.durationMs,
+    statements: answer.statements,
+  };
+}
+
+/** The SQL tab: the statements the last run sent, those before the one that threw included. */
+function sentSql(answer: Answer | null, running: boolean): SqlPreview {
+  return {
+    data: answer === null ? null : { statements: answer.statements, durationMs: answer.durationMs },
+    error: null,
+    note: null,
+    stale: false,
+    updating: running,
+  };
+}
+
 /**
  * Drizzle against the connected database: a query typed as the application would write it, with
  * completion and type errors from the project's TypeScript, run through the project's own
@@ -48,6 +91,7 @@ export function presetQuery(code: string) {
 export function QueryView() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const theme = useUiStore((s) => s.theme);
   const db = useDb().data ?? null;
   const language = useLanguage().data ?? null;
   const typesOn = (language?.typescript ?? null) !== null;
@@ -58,6 +102,7 @@ export function QueryView() {
   const [code, setCode] = useState<string | null>(null);
   const [tab, setTab] = useState<"result" | "sql">("result");
   const [asJson, setAsJson] = useState(false);
+  const [asSent, setAsSent] = useState(true);
   const [writes, setWrites] = useState<readonly TouchedTable[] | null>(null);
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const [editorReady, setEditorReady] = useState(false);
@@ -135,8 +180,11 @@ export function QueryView() {
     send(current);
   }, [text, run.isPending, analyze, send]);
 
-  if (db === null || text === null) return <div className="p-6 text-muted">Loading…</div>;
   const result = run.data ?? null;
+  const shown = useMemo(() => shownResult(result), [result]);
+  const sql = useMemo(() => sentSql(result, run.isPending), [result, run.isPending]);
+
+  if (db === null || text === null) return <div className="p-6 text-muted">Loading…</div>;
   const unavailable = whyUnavailable(db.connected, typesOn ? null : language);
 
   const editorPane = (
@@ -180,12 +228,18 @@ export function QueryView() {
     <ResultPane
       tab={tab}
       onTab={setTab}
-      result={result}
+      result={shown}
       running={run.isPending}
-      error={run.isError ? run.error : null}
+      error={run.isError ? problemMessage(run.error) : (result?.error ?? null)}
       asJson={asJson}
       onAsJson={setAsJson}
+      sql={sql}
+      asSent={asSent}
+      onAsSent={setAsSent}
       dialect={db.dialect}
+      copy={copyButton}
+      theme={theme}
+      empty="Run the query to see what it returns."
       // The SQL page opens the statement as it was sent, with the values it was bound with.
       onOpen={(statement) => {
         void navigate({

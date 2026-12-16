@@ -1,9 +1,9 @@
 import { diagramSchema, relationFields } from "../helper/index.js";
 import { makeDocs } from "../studio/server/domain/docs.js";
 import type { QueryExampleSql } from "./query-examples.js";
-import type { DiagramTheme } from "../types/index.js";
 import type { SchemaDdl } from "./query-probe.js";
 import { neighborhood, schemaSvg } from "./er.js";
+import type { DiagramStyle } from "./er.js";
 import { layoutSql } from "./sql-layout.js";
 
 type Docs = ReturnType<typeof makeDocs>;
@@ -349,12 +349,12 @@ export function docsSql(
  * The diagrams the docs hold, by file: the ER diagram of the whole schema, then one per table,
  * of it and the tables it joins (or of it alone).
  */
-export function docsDiagrams(schema: ReturnType<typeof diagramSchema>, theme?: DiagramTheme) {
+export function docsDiagrams(schema: ReturnType<typeof diagramSchema>, style?: DiagramStyle) {
   return [
-    [DOCS_FILES.diagram, schemaSvg(schema, theme)] as const,
+    [DOCS_FILES.diagram, schemaSvg(schema, style)] as const,
     ...schema.models.map(
       (model) =>
-        [tableDiagramPath(model.name), schemaSvg(neighborhood(schema, model.name), theme)] as const,
+        [tableDiagramPath(model.name), schemaSvg(neighborhood(schema, model.name), style)] as const,
     ),
   ];
 }

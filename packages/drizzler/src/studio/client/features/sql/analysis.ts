@@ -4,7 +4,7 @@ import { parseResponse } from "hono/client";
 import { dbClient } from "../../api/index.js";
 import { getDbKey } from "../../hooks/index.js";
 
-/** The analysis of the text, fetched once per settled edit; the tables come from the Prisma schema. */
+/** The analysis of the text, fetched once per settled edit; the tables come from the saved schema. */
 export function useAnalysis(sql: string) {
   return useQuery({
     queryKey: [...getDbKey(), "/db/analyze", sql] as const,

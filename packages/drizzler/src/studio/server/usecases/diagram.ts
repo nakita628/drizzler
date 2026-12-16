@@ -35,7 +35,7 @@ function render<A>(draw: () => A) {
  *   alt does not parse
  *     U-->>U: { svg: null, parseError }
  *   else
- *     U->>G: erSvg(stripImports(source), theme)
+ *     U->>G: erSvg(stripImports(source), { theme })
  *     G-->>U: svg
  *   end
  *   Note over U,G: RenderError when drawing throws
@@ -48,7 +48,7 @@ export function drawSvg(input: { readonly source: string; readonly theme: Theme 
       error: SchemaReader.findSyntaxError({ source: input.source }),
     });
     if (parseError !== null) return { svg: null, parseError };
-    const svg = yield* render(() => erSvg(stripImports(input.source), input.theme));
+    const svg = yield* render(() => erSvg(stripImports(input.source), { theme: input.theme }));
     return { svg, parseError: null };
   });
 }
@@ -72,7 +72,7 @@ export function drawSvg(input: { readonly source: string; readonly theme: Theme 
  *   alt does not parse
  *     U-->>U: SchemaParseError
  *   end
- *   U->>G: erPng(stripImports(source), theme)
+ *   U->>G: erPng(stripImports(source), { theme })
  *   G-->>U: png bytes
  *   Note over U,G: RenderError when drawing throws
  * ```
@@ -84,7 +84,7 @@ export function drawPng(input: { readonly source: string; readonly theme: Theme 
       error: SchemaReader.findSyntaxError({ source: input.source }),
     });
     if (parseError !== null) return yield* new SchemaParseError(parseError);
-    const png = yield* render(() => erPng(stripImports(input.source), input.theme));
+    const png = yield* render(() => erPng(stripImports(input.source), { theme: input.theme }));
     return { base64: Buffer.from(png).toString("base64") };
   });
 }

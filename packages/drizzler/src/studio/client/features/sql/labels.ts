@@ -1,19 +1,10 @@
-// What the SQL page says and chooses from its state: the result's row count, each statement's tab
-// label, which text a run sends, and the tables the editor completes.
-import { fieldTypeLabel } from "../diagram/labels.js";
+// What the SQL page says and chooses from its state: each statement's tab label, which text a run
+// sends, and the tables the editor completes.
+// The labels entry does not load er-chart's WebAssembly module: this page draws no card of its own.
+import { fieldTypeLabel } from "er-chart-react/labels";
 
 /** The views under the editor. */
 export type Tab = "flow" | "columns" | "type" | "result" | "plan";
-
-/**
- * The result's row count. The server sends only the first page of a large result, so the count
- * of what matched and the number of rows on screen can differ; it says so rather than show a
- * wrong total.
- */
-export function rowSummary(shown: number, matched: number) {
-  const rows = `${matched.toLocaleString()} ${matched === 1 ? "row" : "rows"}`;
-  return shown < matched ? `first ${shown.toLocaleString()} of ${rows}` : rows;
-}
 
 /** A statement's tab: its number and its first line, cut to fit, or its kind when that is empty. */
 export function statementLabel(

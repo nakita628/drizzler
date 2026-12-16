@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { rowSummary, statementLabel, tabOf, textToRun } from "./labels.js";
-
-describe("rowSummary", () => {
-  it("counts the rows, and says when only the first page is shown", () => {
-    expect(rowSummary(1, 1)).toBe("1 row");
-    expect(rowSummary(3, 3)).toBe("3 rows");
-    expect(rowSummary(2, 5)).toBe("first 2 of 5 rows");
-  });
-});
+import { statementLabel, tabOf, textToRun } from "./labels.js";
 
 describe("statementLabel", () => {
   it("numbers a statement by its first line, cut to fit, or by its kind", () => {

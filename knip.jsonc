@@ -12,12 +12,11 @@
       "ignoreDependencies": ["drizzler"],
     },
     "packages/drizzler": {
-      // The CLI (src/index.ts) is found from vite.config.ts. src/seed/config.ts is what
-      // `import { defineConfig } from "drizzler"` loads. The studio client is built by
+      // The CLI (src/index.ts) and src/seed/config.ts, which is what
+      // `import { defineConfig } from "drizzler"` loads, are found from vite.config.ts. The studio client is built by
       // vite.studio.config.ts from index.html, which loads main.tsx and styles.css, and its pages
       // are the file-based routes of the TanStack Router plugin; knip reads neither from there.
       "entry": [
-        "src/seed/config.ts",
         "src/studio/client/main.tsx",
         "src/studio/client/styles.css",
         "src/studio/client/routes/**/*.tsx",
@@ -27,7 +26,8 @@
       "project": ["src/**/*.{ts,tsx,css}", "*.ts"],
       // `hono-takibi` compiles main.tsp with the TypeSpec compiler and the libraries it imports;
       // tspconfig.yaml loads typespeclint into the compiler as a linter.
-      "ignoreDependencies": ["@typespec/.+", "typespeclint"],
+      // drizzle-kit is the project's, found from its schema at run time to write the tables' DDL.
+      "ignoreDependencies": ["@typespec/.+", "typespeclint", "drizzle-kit"],
     },
     "examples/*": {
       // Schemas and seeds are read by the drizzler CLI, not imported.
@@ -41,8 +41,9 @@
       "project": ["**/*.{ts,mjs}"],
     },
     "test": {
-      // The e2e tests check the DDL that drizzler writes through the project's drizzle-kit.
-      "ignoreDependencies": ["drizzle-kit"],
+      // The e2e tests check the DDL that drizzler writes through the project's drizzle-kit; the
+      // schemas they write import drizzle-orm, which Studio and the seed load from the project.
+      "ignoreDependencies": ["drizzle-kit", "drizzle-orm"],
     },
   },
   "ignoreIssues": {
@@ -52,7 +53,5 @@
     "packages/drizzler/src/studio/client/api/index.ts": ["exports", "types"],
     "packages/drizzler/src/studio/client/hooks/index.ts": ["exports", "types"],
     "packages/drizzler/src/studio/client/routeTree.gen.ts": ["exports", "types"],
-    // EDGE_OFFSET is one step of GRID today, but names a different measure.
-    "packages/drizzler/src/constants/diagram.ts": ["duplicates"],
   },
 }

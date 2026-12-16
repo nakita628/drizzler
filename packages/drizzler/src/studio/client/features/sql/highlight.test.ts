@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { canvasHighlight, highlightOf, modelOfTable } from "./highlight.js";
+import { highlightOf, modelOfTable } from "./highlight.js";
 
 const schema = {
   models: [
-    {
-      name: "user",
-      dbName: "users",
-      fields: [
-        { name: "id", dbName: "id" },
-        { name: "createdAt", dbName: "created_at" },
-      ],
-    },
-    { name: "post", dbName: null, fields: [{ name: "title" }] },
+    { name: "user", dbName: "users" },
+    { name: "post", dbName: null },
   ],
 };
 
@@ -26,27 +19,6 @@ describe("highlightOf", () => {
     expect(map).toStrictEqual(new Map([["users", new Set(["id", "created_at"])]]));
     expect(highlightOf({ tables: [] })).toBeNull();
     expect(highlightOf(null)).toBeNull();
-  });
-});
-
-describe("canvasHighlight", () => {
-  it("keys the highlight by export and property, read back from the database's names", () => {
-    expect(
-      canvasHighlight(
-        new Map([
-          ["users", new Set(["created_at"])],
-          ["post", new Set(["title"])],
-        ]),
-        schema,
-      ),
-    ).toStrictEqual(
-      new Map([
-        ["user", new Set(["createdAt"])],
-        ["post", new Set(["title"])],
-      ]),
-    );
-    expect(canvasHighlight(new Map([["gone", new Set<string>()]]), schema)).toBeNull();
-    expect(canvasHighlight(null, schema)).toBeNull();
   });
 });
 

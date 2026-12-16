@@ -20,3 +20,21 @@ export function problemMessage(error: unknown) {
   const detail = problem.detail ?? problem.title ?? "Request failed";
   return fields.length > 0 && !fields.includes(detail) ? `${detail} ${fields.join("; ")}` : detail;
 }
+
+/**
+ * A syntax error as er-studio-react's banner places it: the one problem of the schema file, at
+ * the 0-based position a language server would give for the parser's 1-based line and column.
+ *
+ * @example
+ * parseDiagnostics("schema.ts", { message: "Expected `)`", line: 12, column: 3 })[0]?.range.start
+ * // => { line: 11, character: 2 }
+ */
+export function parseDiagnostics(
+  path: string,
+  error: { readonly message: string; readonly line: number; readonly column: number },
+) {
+  const at = { line: error.line - 1, character: error.column - 1 };
+  return [
+    { path, range: { start: at, end: at }, message: error.message, severity: "error" },
+  ] as const;
+}

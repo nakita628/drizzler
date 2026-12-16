@@ -737,20 +737,13 @@ export default defineConfig({
           "packages/drizzler/src/studio/client/api/**",
           "packages/drizzler/src/studio/client/hooks/**",
           "packages/drizzler/src/studio/client/vite-env.d.ts",
-          "packages/drizzler/src/studio/client/features/diagram/export.ts",
-          "packages/drizzler/src/studio/client/features/diagram/geometry.ts",
-          "packages/drizzler/src/studio/client/features/diagram/saved-diagram.ts",
           "packages/drizzler/src/studio/client/features/editor/language.ts",
           "packages/drizzler/src/studio/client/features/editor/monaco.ts",
           "packages/drizzler/src/studio/client/features/editor/monaco-features.ts",
           "packages/drizzler/src/studio/client/features/query/touched.ts",
+          "packages/drizzler/src/studio/client/features/schema/saved-diagram.ts",
           "packages/drizzler/src/studio/client/features/sql/analysis.ts",
-          "packages/drizzler/src/studio/client/lib/copy.ts",
-          "packages/drizzler/src/studio/client/lib/debounce.ts",
-          "packages/drizzler/src/studio/client/lib/download.ts",
           "packages/drizzler/src/studio/client/lib/events.ts",
-          "packages/drizzler/src/studio/client/lib/layout.ts",
-          "packages/drizzler/src/studio/client/lib/storage.ts",
           "packages/drizzler/src/studio/client/lib/store.ts",
         ],
         rules: {
@@ -759,13 +752,6 @@ export default defineConfig({
           "custom/pure-no-throw": "off",
           "no-restricted-imports": "off",
         },
-      },
-      {
-        // Why off: the SQL parser is recursive descent; a statement that does not parse unwinds by
-        // `throw new ParseFailure`, caught in readStatement, which returns it as an `invalid`
-        // statement. Nothing escapes the module: parseStatements returns values.
-        files: ["packages/drizzler/src/sql/parse.ts"],
-        rules: { "custom/pure-no-throw": "off" },
       },
       // ---------------------------------------------------------------------
       // The studio's API: handlers -> usecases -> services (and usecases -> domain).

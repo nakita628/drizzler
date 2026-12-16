@@ -1,6 +1,7 @@
 import { useMemo } from "react";
-import { SchemaCanvas } from "../diagram/canvas.js";
-import type { CanvasSchema, SchemaHighlight } from "../diagram/types.js";
+import { touchedOf } from "../schema/canvas-schema.js";
+import type { ApiCanvasSchema } from "../schema/canvas-schema.js";
+import { SchemaCanvas } from "../schema/schema-view.js";
 import type { TouchedTable } from "./touched.js";
 
 /**
@@ -13,18 +14,12 @@ export function QuerySchemaPane({
   parseError,
   tables,
 }: {
-  readonly schema: CanvasSchema | null;
+  readonly schema: ApiCanvasSchema | null;
   readonly schemaPath: string | null;
   readonly parseError: boolean;
   readonly tables: readonly TouchedTable[];
 }) {
-  const touched = useMemo<SchemaHighlight | null>(
-    () =>
-      tables.length === 0
-        ? null
-        : new Map(tables.map(({ table, columns }) => [table, new Set(columns)])),
-    [tables],
-  );
+  const touched = useMemo(() => touchedOf(schema, tables), [schema, tables]);
   function canvas() {
     if (schema === null || schemaPath === null) {
       return (

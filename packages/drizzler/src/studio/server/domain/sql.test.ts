@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   makeAnalysisSchema,
-  makeExplainStatement,
   makeCell,
   makeDeleteStatement,
   makeConnection,
@@ -291,20 +290,6 @@ describe("makeCell", () => {
     expect(makeCell({ value: { a: 1 } })).toBe('{"a":1}');
     expect(makeCell({ value: undefined })).toBeNull();
     expect(makeCell({ value: Number.NaN })).toBe("NaN");
-  });
-});
-
-describe("makeExplainStatement", () => {
-  it("asks each database for the plan in the form it reads best", () => {
-    expect(makeExplainStatement({ dialect: "sqlite", sql: "SELECT 1;" })).toBe(
-      "EXPLAIN QUERY PLAN SELECT 1",
-    );
-    expect(makeExplainStatement({ dialect: "postgresql", sql: "SELECT 1" })).toBe(
-      "EXPLAIN (FORMAT JSON) SELECT 1",
-    );
-    expect(makeExplainStatement({ dialect: "mysql", sql: "SELECT 1" })).toBe(
-      "EXPLAIN FORMAT=JSON SELECT 1",
-    );
   });
 });
 

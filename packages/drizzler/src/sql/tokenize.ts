@@ -7,7 +7,7 @@
 
 type TokenKind = "word" | "quoted" | "string" | "number" | "param" | "op" | "punct" | "eof";
 
-export type Token = {
+type Token = {
   readonly kind: TokenKind;
   /** The token as written, quotes included. */
   readonly raw: string;

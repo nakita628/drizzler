@@ -1,6 +1,6 @@
-// The module drizzler writes beside the project's node_modules to build each query example's SQL
-// with the project's drizzle-orm, and what it gives back, read. Pure: core/schema-sql.ts writes,
-// imports and removes the module.
+// The module that builds each query example's SQL with drizzler's own drizzle-orm, and what it
+// gives back, read. Pure: core/schema-sql.ts says where the packages are and imports the module
+// from memory.
 import type { QueryExample, QueryExampleSql } from "./query-examples.js";
 
 /** The tables' definitions as drizzle-kit writes them, or why they could not be written. */
@@ -13,16 +13,20 @@ const PROXIES = {
   sqlite: "drizzle-orm/sqlite-proxy",
 } as const;
 
-// drizzle-kit's programmatic API for each dialect, which writes a migration from two snapshots.
-const KITS = {
-  pg: "drizzle-kit/payload/postgres",
-  mysql: "drizzle-kit/payload/mysql",
-  sqlite: "drizzle-kit/payload/sqlite",
+/**
+ * drizzle-kit's programmatic API for each dialect, which writes a migration from two snapshots:
+ * the entry of the project's drizzle-kit the module imports for the tables' definitions.
+ */
+export const KITS = {
+  pg: "./payload/postgres",
+  mysql: "./payload/mysql",
+  sqlite: "./payload/sqlite",
 } as const;
 
 // What the first module holds still while the schema loads: `Math.random`, and Web Crypto's
 // `getRandomValues` and `randomUUID`, set on the instance over the prototype's so a `delete` gives
-// them back. In single quotes, as it sits in a double-quoted specifier.
+// them back. In single quotes, as it sits in a double-quoted specifier, and percent-encoded there:
+// the module is itself imported from a `data:` URL.
 const LOAD_HOLD = [
   "globalThis.__drizzlerRandom=Math.random;",
   "Math.random=()=>0.5;",
@@ -32,13 +36,22 @@ const LOAD_HOLD = [
 
 /**
  * The module that imports the schema, builds `db` and turns each example into its SQL, and has
- * drizzle-kit write the tables' definitions. The caller writes it to a file and imports it.
+ * drizzle-kit write the tables' definitions. Every import is a URL, so the caller imports the
+ * module from memory (a `data:` URL): no file is written.
+ *
+ * @param input.dialect - the dialect the schema is written for
+ * @param input.fileUrls - the schema files, as the `file:` URLs the module imports
+ * @param input.examples - the queries to build, each run with `db` and the tables in scope
+ * @param input.resolve - where a module of drizzler's own drizzle-orm is, as a URL
+ * @param input.kit - the URL of the project's drizzle-kit for the dialect; null without one
+ * @returns the module's source
  */
 export function makeProbeModule(input: {
   readonly dialect: keyof typeof PROXIES;
-  /** The schema files, as the `file:` URLs the module imports. */
   readonly fileUrls: readonly string[];
   readonly examples: readonly QueryExample[];
+  readonly resolve: (specifier: string) => string;
+  readonly kit: string | null;
 }) {
   const namespaces = input.fileUrls.map((_, i) => `__s${i}`);
   const tables = [...new Set(input.examples.map((example) => example.table))];
@@ -47,11 +60,11 @@ export function makeProbeModule(input: {
     // `Math.random` or Web Crypto when it loads (Faker's own random generator, the counter and
     // fingerprint of cuid2's `init()`) gets the same seed on every run. A process that loads the
     // schema again has the module cached, and it does not run again.
-    `import "data:text/javascript,${LOAD_HOLD}";`,
-    `import * as __orm from "drizzle-orm";`,
+    `import "data:text/javascript,${encodeURIComponent(LOAD_HOLD)}";`,
+    `import * as __orm from ${JSON.stringify(input.resolve("drizzle-orm"))};`,
     `import __nodeCrypto from "node:crypto";`,
     `import { syncBuiltinESMExports as __syncBuiltins } from "node:module";`,
-    `import { drizzle as __drizzle } from "${PROXIES[input.dialect]}";`,
+    `import { drizzle as __drizzle } from ${JSON.stringify(input.resolve(PROXIES[input.dialect]))};`,
     ...input.fileUrls.map((url, i) => `import * as __s${i} from ${JSON.stringify(url)};`),
     `if ("__drizzlerRandom" in globalThis) {`,
     `  Math.random = globalThis.__drizzlerRandom;`,
@@ -122,17 +135,29 @@ export function makeProbeModule(input: {
     ...input.examples.map((example) => `  __sql(() => ${example.code}),`),
     `]);`,
     // The tables' definitions, as `drizzle-kit generate` writes them for an empty database.
+    ...ddlLines(input.kit),
+  ].join("\n");
+}
+
+// The export that holds the tables' definitions: written by the project's drizzle-kit, or the
+// reason there is none.
+function ddlLines(kit: string | null) {
+  if (kit === null) {
+    return [
+      `export const ddl = { statements: [], error: "drizzle-kit is not installed in the project" };`,
+    ];
+  }
+  return [
     `export const ddl = await (async () => {`,
     `  try {`,
-    `    const kit = await import("${KITS[input.dialect]}");`,
+    `    const kit = await import(${JSON.stringify(kit)});`,
     `    const statements = await kit.generateMigration(await kit.generateDrizzleJson({}), await kit.generateDrizzleJson(__schema));`,
     `    return { statements: statements.map((s) => String(s).trim()), error: null };`,
     `  } catch (e) {`,
-    `    const missing = e !== null && typeof e === "object" && e.code === "ERR_MODULE_NOT_FOUND" && String(e.message).includes("drizzle-kit");`,
-    `    return { statements: [], error: missing ? "drizzle-kit is not installed in the project" : String(e instanceof Error ? e.message : e) };`,
+    `    return { statements: [], error: String(e instanceof Error ? e.message : e) };`,
     `  }`,
     `})();`,
-  ].join("\n");
+  ];
 }
 
 type Built = {

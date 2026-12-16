@@ -1,70 +1,60 @@
+import type { Theme } from "er-chart-react";
+import {
+  applyTheme,
+  loadString,
+  nextTheme,
+  prefersDark,
+  resolveTheme,
+  saveString,
+} from "er-studio-react";
 import { create } from "zustand";
-import { loadString, saveString } from "./storage.js";
-
-export type Theme = "light" | "dark";
+import { nextWireStyle, resolveWireStyle, WIRE_STYLE_KEY } from "./wire-style.js";
+import type { WireStyle } from "./wire-style.js";
 
 /** Whether the page is following the schema file: the server's event stream is open, not yet, or lost. */
 type Connection = "connecting" | "live" | "offline";
 
+type UiStore = {
+  readonly theme: Theme;
+  /** How the ER diagram's wires run, on every canvas and in what it downloads. */
+  readonly wireStyle: WireStyle;
+  readonly connection: Connection;
+  readonly paletteOpen: boolean;
+  readonly toggleTheme: () => void;
+  readonly toggleWireStyle: () => void;
+  readonly setConnection: (connection: Connection) => void;
+  readonly setPaletteOpen: (open: boolean) => void;
+};
+
 const THEME_KEY = "drizzler-studio:theme";
-const SIDEBAR_KEY = "drizzler-studio:sidebar";
 
-function applyTheme(theme: Theme) {
-  if (typeof document === "undefined") return;
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  document.documentElement.style.setProperty("color-scheme", theme);
-}
-
-function systemTheme(): Theme {
-  const prefersDark =
-    typeof globalThis.matchMedia === "function" &&
-    globalThis.matchMedia("(prefers-color-scheme: dark)").matches;
-  return prefersDark ? "dark" : "light";
-}
-
-function initialTheme(): Theme {
-  const stored = loadString(THEME_KEY);
-  const theme: Theme = stored === "light" || stored === "dark" ? stored : systemTheme();
+function initialTheme() {
+  const theme = resolveTheme(loadString(THEME_KEY), prefersDark());
   applyTheme(theme);
   return theme;
 }
 
-type UiStore = {
-  readonly theme: Theme;
-  readonly connection: Connection;
-  readonly sidebarOpen: boolean;
-  readonly paletteOpen: boolean;
-  readonly toggleTheme: () => void;
-  readonly setConnection: (connection: Connection) => void;
-  readonly toggleSidebar: () => void;
-  readonly openPalette: () => void;
-  readonly closePalette: () => void;
-};
-
 export const useUiStore = create<UiStore>()((set, get) => ({
   theme: initialTheme(),
+  wireStyle: resolveWireStyle(loadString(WIRE_STYLE_KEY)),
   connection: "connecting",
-  sidebarOpen: loadString(SIDEBAR_KEY) !== "closed",
   // The palette is a moment, not a setting: it opens on the shortcut and is gone again.
   paletteOpen: false,
   toggleTheme() {
-    const theme = get().theme === "dark" ? "light" : "dark";
+    const theme = nextTheme(get().theme);
     saveString(THEME_KEY, theme);
     applyTheme(theme);
     set({ theme });
   },
+  toggleWireStyle() {
+    const wireStyle = nextWireStyle(get().wireStyle);
+    saveString(WIRE_STYLE_KEY, wireStyle);
+    set({ wireStyle });
+  },
   setConnection(connection) {
     set({ connection });
   },
-  toggleSidebar() {
-    const sidebarOpen = !get().sidebarOpen;
-    saveString(SIDEBAR_KEY, sidebarOpen ? "open" : "closed");
-    set({ sidebarOpen });
-  },
-  openPalette() {
-    set({ paletteOpen: true });
-  },
-  closePalette() {
-    set({ paletteOpen: false });
+  setPaletteOpen(paletteOpen) {
+    set({ paletteOpen });
   },
 }));

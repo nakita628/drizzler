@@ -8,6 +8,7 @@ import {
   drizzleConfigSchema,
   readSchemaSources,
 } from "../schema/sources.js";
+import type { DiagramStyle } from "../generator/index.js";
 import { DEFAULT_PORT } from "../studio/server/constants/index.js";
 import type { OutputKind } from "./output.js";
 import { generatedLine, planGenerate, studioFailure } from "./output.js";
@@ -32,6 +33,10 @@ const generateFlags = {
   theme: Flag.Literals("theme", ["light", "dark"]).pipe(
     Flag.withDescription("Colour scheme of the .svg / .png ER diagram"),
     Flag.withDefault("light"),
+  ),
+  wireStyle: Flag.Literals("wire-style", ["curved", "orthogonal"]).pipe(
+    Flag.withDescription("How the wires of the .svg / .png ER diagram run"),
+    Flag.withDefault("curved"),
   ),
 } as const;
 
@@ -74,7 +79,7 @@ function writeOutput(
   kind: OutputKind,
   schema: { readonly files: readonly string[]; readonly code: string[] },
   output: string,
-  theme: "light" | "dark",
+  style: DiagramStyle,
 ) {
   const { code } = schema;
   // One Effect whatever the kind, so its failures are mapped once.
@@ -84,13 +89,13 @@ function writeOutput(
         yield* drizzlerDbml(code, output);
         return { written: [output], notes: [] };
       case "diagram":
-        yield* drizzlerER(code, output, theme);
+        yield* drizzlerER(code, output, style);
         return { written: [output], notes: [] };
       case "mermaid":
         yield* drizzlerMermaidER(code, output);
         return { written: [output], notes: [] };
       case "docs":
-        return yield* drizzlerDocs(code, output, theme, schema.files);
+        return yield* drizzlerDocs(code, output, style, schema.files);
     }
   });
 }
@@ -109,9 +114,10 @@ function generate(args: GenerateArgs) {
     if (plan.action === "error") return yield* userError(plan.message);
     const { output, kind } = plan;
     const schema = yield* readSchema(inputs, cwd);
-    const { written, notes } = yield* writeOutput(kind, schema, output, args.theme).pipe(
-      Effect.mapError((error) => userError(`Failed to write ${output}: ${error.message}`)),
-    );
+    const { written, notes } = yield* writeOutput(kind, schema, output, {
+      theme: args.theme,
+      wireStyle: args.wireStyle,
+    }).pipe(Effect.mapError((error) => userError(`Failed to write ${output}: ${error.message}`)));
     yield* Console.log(generatedLine(kind, output, written));
     yield* Effect.forEach(notes, (note) => Console.error(`   ${note}`));
   });
