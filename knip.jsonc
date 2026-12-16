@@ -12,12 +12,11 @@
       "ignoreDependencies": ["drizzler"],
     },
     "packages/drizzler": {
-      // The CLI (src/index.ts) is found from vite.config.ts. src/seed/config.ts is what
-      // `import { defineConfig } from "drizzler"` loads. The studio client is built by
+      // The CLI (src/index.ts) and src/seed/config.ts, which is what
+      // `import { defineConfig } from "drizzler"` loads, are found from vite.config.ts. The studio client is built by
       // vite.studio.config.ts from index.html, which loads main.tsx and styles.css, and its pages
       // are the file-based routes of the TanStack Router plugin; knip reads neither from there.
       "entry": [
-        "src/seed/config.ts",
         "src/studio/client/main.tsx",
         "src/studio/client/styles.css",
         "src/studio/client/routes/**/*.tsx",

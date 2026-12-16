@@ -30,7 +30,7 @@
   "devDependencies": {
     "actionlint": "^2.0.6",
     "cspell": "^10.4.0",
-    "knip": "^6.45.1",
+    "knip": "^6.56.0",
     "markdownlint-cli2": "^0.24.0",
     "oxc-parser": "^0.156.0",
     "textlint": "^15.8.0",
