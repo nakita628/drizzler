@@ -6,10 +6,10 @@ import react from "@vitejs/plugin-react";
 import { Effect } from "effect";
 import { defineConfig } from "vite-plus";
 import type { Plugin } from "vite-plus";
-import studio from "./src/studio/server/index.js";
-import { configureStudio, connectDatabase } from "./src/studio/server/usecases/studio.js";
+import studio from "./src/studio/api/index.js";
+import { configureStudio, connectDatabase } from "./src/studio/api/usecases/studio.js";
 
-const CLIENT_ROOT = path.resolve(import.meta.dirname, "src/studio/client");
+const STUDIO = path.resolve(import.meta.dirname, "src/studio");
 const OUT_DIR = path.resolve(import.meta.dirname, "dist/studio");
 
 // `vp dev -c vite.studio.config.ts` serves the client with hot reload and the API in the same
@@ -59,15 +59,15 @@ function plugins(...values: readonly unknown[]): Plugin[] {
 }
 
 export default defineConfig({
-  root: CLIENT_ROOT,
+  root: STUDIO,
   plugins: [
-    // File-based routes under src/studio/client/routes → routeTree.gen.ts.
+    // File-based routes under src/studio/routes → routeTree.gen.ts.
     ...plugins(
       tanstackRouter({
         target: "react",
         autoCodeSplitting: true,
-        routesDirectory: path.join(CLIENT_ROOT, "routes"),
-        generatedRouteTree: path.join(CLIENT_ROOT, "routeTree.gen.ts"),
+        routesDirectory: path.join(STUDIO, "routes"),
+        generatedRouteTree: path.join(STUDIO, "routeTree.gen.ts"),
         quoteStyle: "double",
         semicolons: true,
       }),

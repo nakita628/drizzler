@@ -2,9 +2,9 @@ import path from "node:path";
 import { Faker, allLocales } from "@faker-js/faker";
 import { Clock, Config, Effect, Option } from "effect";
 import { emitRaw } from "../emit/index.js";
-import { TOKEN_ENV, makeConnection, makeDialect } from "../studio/server/domain/sql.js";
-import { openDriver } from "../studio/server/services/database.js";
-import { readEnv } from "../studio/server/services/env.js";
+import { TOKEN_ENV, makeConnection, makeDialect } from "../studio/api/domain/sql.js";
+import { openDriver } from "../studio/api/services/database.js";
+import { readEnv } from "../studio/api/services/env.js";
 import type { SeedOverrides } from "./overrides.js";
 import {
   pickDatabaseUrl,

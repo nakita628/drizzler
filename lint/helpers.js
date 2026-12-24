@@ -41,8 +41,7 @@ export const TEST_FILE = /\.test\.tsx?$/;
 /** A barrel module that only re-exports. */
 export const INDEX_FILE = /(^|[\\/])index\.tsx?$/;
 
-const SERVER_LAYER =
-  /(^|[\\/])studio[\\/]server[\\/](handlers|usecases|services|domain|errors)[\\/]/;
+const SERVER_LAYER = /(^|[\\/])studio[\\/]api[\\/](handlers|usecases|services|domain|errors)[\\/]/;
 
 /** The studio server layer a file belongs to, or null outside them. */
 export function layerOf(filename) {

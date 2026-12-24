@@ -9,7 +9,7 @@ import {
   readSchemaSources,
 } from "../schema/sources.js";
 import type { DiagramStyle } from "../generator/index.js";
-import { DEFAULT_PORT } from "../studio/server/constants/index.js";
+import { DEFAULT_PORT } from "../studio/api/constants/index.js";
 import type { OutputKind } from "./output.js";
 import { generatedLine, planGenerate, studioFailure } from "./output.js";
 

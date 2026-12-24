@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { Driver } from "../studio/server/services/database.js";
+import type { Driver } from "../studio/api/services/database.js";
 import type { SeedRow } from "./config.js";
 import { SeedDatabaseError } from "./errors.js";
 import type { SeedTableRows } from "./schema.js";

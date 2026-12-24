@@ -1,6 +1,6 @@
 import type { z } from "@hono/zod-openapi";
 import type { CanvasSchema, SchemaHighlight } from "er-chart-react";
-import type { CanvasSchemaSchema } from "../../../server/routes/index.js";
+import type { CanvasSchemaSchema } from "../../api/routes/index.js";
 
 /** The schema as `POST /diagram/schema` answers it: each table also knows the lines it is declared on. */
 export type ApiCanvasSchema = z.infer<typeof CanvasSchemaSchema>;

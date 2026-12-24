@@ -16,5 +16,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["./**/*"]
+  "include": ["./**/*"],
+  // What runs in Node is checked by the tsconfig of the package.
+  "exclude": ["api", "index.ts", "banner.ts", "banner.test.ts"]
 }

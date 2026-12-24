@@ -2,7 +2,7 @@ import { Chip } from "@heroui/react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LuArrowRight, LuKey, LuLink, LuList, LuPlay, LuTable } from "react-icons/lu";
 import type { z } from "@hono/zod-openapi";
-import type { DocsSchema } from "../../../server/routes/index.js";
+import type { DocsSchema } from "../../api/routes/index.js";
 import { CodeBlock } from "er-studio-react";
 import { useDocs } from "../../hooks/index.js";
 import { presetQuery } from "../query/query-view.js";

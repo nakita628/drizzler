@@ -45,7 +45,7 @@
     "studio:api": "hono-takibi",
     "lint:typespec": "tsp compile . --no-emit --warn-as-error",
     "studio:dev": "vp dev -c vite.studio.config.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/studio/client/tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/studio/tsconfig.json --noEmit",
     "check": "vp check",
     "fix": "vp check --fix"
   },

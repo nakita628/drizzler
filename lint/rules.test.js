@@ -5,7 +5,7 @@ import { parseSync } from "oxc-parser";
 import { describe, expect, it } from "vite-plus/test";
 import plugin from "./custom.js";
 
-function lint(name, code, filename = "packages/drizzler/src/studio/server/services/x.ts") {
+function lint(name, code, filename = "packages/drizzler/src/studio/api/services/x.ts") {
   const rule = plugin.rules[name];
   const { program } = parseSync(filename, code, { lang: "ts", sourceType: "module" });
   const reports = [];
@@ -198,7 +198,7 @@ describe("use-error-message", () => {
 });
 
 describe("service-does-io", () => {
-  const file = "packages/drizzler/src/studio/server/services/x.ts";
+  const file = "packages/drizzler/src/studio/api/services/x.ts";
 
   it.each([
     ["a pure computation", "export function readSchema(input) { return parse(input.source); }"],
@@ -237,7 +237,7 @@ describe("service-does-io", () => {
       lint(
         "service-does-io",
         "export function f(input) { return input; }",
-        "packages/drizzler/src/studio/server/domain/x.ts",
+        "packages/drizzler/src/studio/api/domain/x.ts",
       ),
     ).toBe(0);
   });

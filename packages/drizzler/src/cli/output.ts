@@ -5,7 +5,7 @@ import type {
   FileReadError,
   MissingAssetsError,
   ServerListenError,
-} from "../studio/server/errors/index.js";
+} from "../studio/api/errors/index.js";
 
 /**
  * What an output path asks for, by its extension: a directory (a trailing `/`, or no extension)

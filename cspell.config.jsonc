@@ -30,10 +30,10 @@
     "fixtures/better-auth/*/db/schema.ts",
     // What hono-takibi and the TanStack Router plugin generate.
     "packages/drizzler/docs/studio-api.md",
-    "packages/drizzler/src/studio/server/routes/index.ts",
-    "packages/drizzler/src/studio/client/api/index.ts",
-    "packages/drizzler/src/studio/client/hooks/index.ts",
-    "packages/drizzler/src/studio/client/routeTree.gen.ts",
+    "packages/drizzler/src/studio/api/routes/index.ts",
+    "packages/drizzler/src/studio/lib/client.ts",
+    "packages/drizzler/src/studio/hooks/index.ts",
+    "packages/drizzler/src/studio/routeTree.gen.ts",
     // Sample rows in another language, and the test data that measures wide characters.
     "examples/studio/drizzler.config.ts",
     "test/.tmp",

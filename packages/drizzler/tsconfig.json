@@ -17,5 +17,16 @@
     "declaration": true
   },
   "include": ["**/src/**/*"],
-  "exclude": ["src/studio/client/**/*"]
+  // The studio's client is checked by src/studio/tsconfig.json; everything else, its API included,
+  // is checked here.
+  "exclude": [
+    "src/studio/components/**/*",
+    "src/studio/features/**/*",
+    "src/studio/hooks/**/*",
+    "src/studio/lib/**/*",
+    "src/studio/routes/**/*",
+    "src/studio/main.tsx",
+    "src/studio/routeTree.gen.ts",
+    "src/studio/vite-env.d.ts"
+  ]
 }

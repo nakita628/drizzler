@@ -22,7 +22,7 @@ import {
   dbClient,
   languageClient,
   drizzleClient,
-} from "../api";
+} from "../lib";
 
 export function getDbKey() {
   return ["db"] as const;
