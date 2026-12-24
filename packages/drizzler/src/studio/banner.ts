@@ -1,4 +1,4 @@
-import type { Database } from "./server/services/database.js";
+import type { Database } from "./api/services/database.js";
 
 /**
  * What the terminal says once the studio listens: the schema it edits, its address, and the

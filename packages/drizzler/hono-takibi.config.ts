@@ -2,7 +2,7 @@ import { defineConfig } from "hono-takibi";
 
 export default defineConfig({
   input: "main.tsp",
-  output: "src/studio/server/routes/index.ts",
+  output: "src/studio/api/routes/index.ts",
   basePath: "/api",
   readonly: true,
   format: {
@@ -12,10 +12,10 @@ export default defineConfig({
   },
   // The typed `hc` client of the app; the hooks and the pages import it from here.
   client: {
-    output: "src/studio/client/api/index.ts",
+    output: "src/studio/lib/client.ts",
   },
   "tanstack-query": {
-    output: "src/studio/client/hooks/index.ts",
+    output: "src/studio/hooks/index.ts",
   },
   template: {
     routeHandler: true,

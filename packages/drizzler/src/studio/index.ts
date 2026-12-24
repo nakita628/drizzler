@@ -4,12 +4,12 @@ import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import type { ServerType } from "@hono/node-server";
 import { Console, Effect } from "effect";
-import { STUDIO_HOSTNAME } from "./server/constants/index.js";
-import app from "./server/index.js";
-import { FileReadError, MissingAssetsError, ServerListenError } from "./server/errors/index.js";
-import { exists } from "./server/services/file.js";
+import { STUDIO_HOSTNAME } from "./api/constants/index.js";
+import app from "./api/index.js";
+import { FileReadError, MissingAssetsError, ServerListenError } from "./api/errors/index.js";
+import { exists } from "./api/services/file.js";
 import { studioBanner } from "./banner.js";
-import { configureStudio, connectDatabase } from "./server/usecases/studio.js";
+import { configureStudio, connectDatabase } from "./api/usecases/studio.js";
 
 // The built client, beside this module's chunk in dist/.
 const STATIC_DIR = fileURLToPath(new URL("./studio", import.meta.url));

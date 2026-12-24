@@ -1,5 +1,5 @@
 import { diagramSchema, relationFields } from "../helper/index.js";
-import { makeDocs } from "../studio/server/domain/docs.js";
+import { makeDocs } from "../studio/api/domain/docs.js";
 import type { QueryExampleSql } from "./query-examples.js";
 import type { SchemaDdl } from "./query-probe.js";
 import { neighborhood, schemaSvg } from "./er.js";

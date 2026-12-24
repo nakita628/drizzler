@@ -4,7 +4,7 @@
 // nothing and the editor keeps its colouring and the parser's syntax errors.
 import { parseResponse } from "hono/client";
 import { editor, languages, MarkerSeverity, Range } from "monaco-editor/editor/editor.api.js";
-import { languageClient } from "../../api/index.js";
+import { languageClient } from "../../lib/client.js";
 
 // TypeScript's `ScriptElementKind` strings, as the language service labels its completions.
 const KINDS: ReadonlyMap<string, keyof typeof languages.CompletionItemKind> = new Map([

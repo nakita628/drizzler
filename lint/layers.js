@@ -1,4 +1,4 @@
-// Layering rules for the studio's API (packages/drizzler/src/studio/server):
+// Layering rules for the studio's API (packages/drizzler/src/studio/api):
 //
 //   handlers → usecases → services        (and usecases → domain)
 //
@@ -38,9 +38,9 @@ const CAMEL_CASE = /^[a-z][A-Za-z0-9]*$/;
 const UPPER_SNAKE = /^[A-Z][A-Z0-9_]*$/;
 const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
 const LAYER_SUFFIX = /(UseCase|Service|Domain)$/;
-const DOMAIN_PATH = /(^|[\\/])studio[\\/]server[\\/]domain([\\/]|$)/;
+const DOMAIN_PATH = /(^|[\\/])studio[\\/]api[\\/]domain([\\/]|$)/;
 // Effects may be run here: the handlers (the HTTP edge) and index.ts (the app's error handler).
-const EFFECT_EDGE = /(^|[\\/])studio[\\/]server[\\/](handlers[\\/]|index\.ts$)/;
+const EFFECT_EDGE = /(^|[\\/])studio[\\/]api[\\/](handlers[\\/]|index\.ts$)/;
 
 // The specifier of an import / re-export statement, when it has one.
 function sourceOf(node) {

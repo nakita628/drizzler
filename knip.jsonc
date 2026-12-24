@@ -17,9 +17,9 @@
       // vite.studio.config.ts from index.html, which loads main.tsx and styles.css, and its pages
       // are the file-based routes of the TanStack Router plugin; knip reads neither from there.
       "entry": [
-        "src/studio/client/main.tsx",
-        "src/studio/client/styles.css",
-        "src/studio/client/routes/**/*.tsx",
+        "src/studio/main.tsx",
+        "src/studio/styles.css",
+        "src/studio/routes/**/*.tsx",
         "hono-takibi.config.ts",
         "vite.studio.config.ts",
       ],
@@ -49,9 +49,9 @@
   "ignoreIssues": {
     // Written by hono-takibi (`pnpm studio:api`) and the TanStack Router plugin: their exports are
     // the generator's full surface, not the studio's choice.
-    "packages/drizzler/src/studio/server/routes/index.ts": ["exports", "types"],
-    "packages/drizzler/src/studio/client/api/index.ts": ["exports", "types"],
-    "packages/drizzler/src/studio/client/hooks/index.ts": ["exports", "types"],
-    "packages/drizzler/src/studio/client/routeTree.gen.ts": ["exports", "types"],
+    "packages/drizzler/src/studio/api/routes/index.ts": ["exports", "types"],
+    "packages/drizzler/src/studio/lib/client.ts": ["exports", "types"],
+    "packages/drizzler/src/studio/hooks/index.ts": ["exports", "types"],
+    "packages/drizzler/src/studio/routeTree.gen.ts": ["exports", "types"],
   },
 }

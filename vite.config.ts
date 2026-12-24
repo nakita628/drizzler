@@ -15,7 +15,7 @@ export default defineConfig({
   // Router plugin writes routeTree.gen.ts again on every build and dev start, in its own layout,
   // so a check after a build would otherwise find it changed.
   fmt: {
-    ignorePatterns: ["packages/drizzler/src/studio/client/routeTree.gen.ts"],
+    ignorePatterns: ["packages/drizzler/src/studio/routeTree.gen.ts"],
   },
   // `vp test` runs the unit tests; the end-to-end tests in test/ drive the built package and run
   // on their own (`pnpm test:e2e`, after `pnpm build`).
@@ -50,9 +50,9 @@ export default defineConfig({
       "**/dist/**",
       "**/*.gen.ts",
       // Generated from main.tsp by hono-takibi.
-      "packages/drizzler/src/studio/server/routes/index.ts",
-      "packages/drizzler/src/studio/client/api/index.ts",
-      "packages/drizzler/src/studio/client/hooks/index.ts",
+      "packages/drizzler/src/studio/api/routes/index.ts",
+      "packages/drizzler/src/studio/lib/client.ts",
+      "packages/drizzler/src/studio/hooks/index.ts",
       // The lint rules themselves: plain JS that walks the AST imperatively.
       "lint/**",
     ],
@@ -592,14 +592,17 @@ export default defineConfig({
     overrides: [
       {
         // Why: a caught failure becomes text in one place (helper/error-message.ts); the client is
-        //      its own bundle and keeps its own (studio/client/lib/problem.ts).
+        //      its own bundle and keeps its own (studio/lib/problem.ts).
         // NG:   error instanceof Error ? error.message : String(error)
         // OK:   errorMessage(error)
         files: ["packages/drizzler/src/**"],
         rules: { "custom/use-error-message": "error" },
       },
       {
-        files: ["packages/drizzler/src/studio/client/**"],
+        files: [
+          "packages/drizzler/src/studio/{components,features,hooks,lib,routes}/**",
+          "packages/drizzler/src/studio/main.tsx",
+        ],
         rules: { "custom/use-error-message": "off" },
       },
       // ---------------------------------------------------------------------
@@ -673,12 +676,14 @@ export default defineConfig({
           "packages/drizzler/src/seed/run.ts",
           "packages/drizzler/src/seed/write.ts",
           "packages/drizzler/src/studio/index.ts",
-          "packages/drizzler/src/studio/client/**",
-          "packages/drizzler/src/studio/server/index.ts",
-          "packages/drizzler/src/studio/server/errors/**",
-          "packages/drizzler/src/studio/server/handlers/**",
-          "packages/drizzler/src/studio/server/services/**",
-          "packages/drizzler/src/studio/server/usecases/**",
+          "packages/drizzler/src/studio/{components,features,hooks,lib,routes}/**",
+          "packages/drizzler/src/studio/main.tsx",
+          "packages/drizzler/src/studio/vite-env.d.ts",
+          "packages/drizzler/src/studio/api/index.ts",
+          "packages/drizzler/src/studio/api/errors/**",
+          "packages/drizzler/src/studio/api/handlers/**",
+          "packages/drizzler/src/studio/api/services/**",
+          "packages/drizzler/src/studio/api/usecases/**",
         ],
         rules: {
           "custom/domain-no-nondeterminism": "off",
@@ -691,13 +696,13 @@ export default defineConfig({
         // The client's logic modules (the .ts files beside its components) are pure too: values in,
         // values out, with no browser, framework or network in them, so they test without a DOM.
         // The ones that touch the browser or hold React state are named in the next block.
-        files: ["packages/drizzler/src/studio/client/**/*.ts"],
+        files: ["packages/drizzler/src/studio/{components,features,hooks,lib,routes}/**/*.ts"],
         rules: {
           "custom/domain-no-nondeterminism": "error",
           "custom/domain-no-side-effects": "error",
           "custom/pure-no-throw": "error",
           // Why: a logic module that imports the framework or the API starts doing I/O unnoticed.
-          // NG:   import { useState } from "react"  /  import { dbClient } from "../../api/index.js"
+          // NG:   import { useState } from "react"  /  import { dbClient } from "../../lib/client.js"
           // OK:   import type { Edge } from "@xyflow/react"  /  import { displayCell } from "./cells.js"
           "no-restricted-imports": [
             "error",
@@ -717,7 +722,9 @@ export default defineConfig({
                     "@codemirror/*",
                     "@heroui/*",
                     "@xyflow/*",
-                    "**/api/index.js",
+                    "**/api/**",
+                    "**/lib/client.js",
+                    "**/lib/index.js",
                     "**/hooks/index.js",
                   ],
                   allowTypeImports: true,
@@ -733,18 +740,17 @@ export default defineConfig({
         // The client modules that touch the browser (the DOM, storage, the clipboard, timers),
         // hold React or store state, or set up the editors; and the generated API client and hooks.
         files: [
-          "packages/drizzler/src/studio/client/**/*.test.ts",
-          "packages/drizzler/src/studio/client/api/**",
-          "packages/drizzler/src/studio/client/hooks/**",
-          "packages/drizzler/src/studio/client/vite-env.d.ts",
-          "packages/drizzler/src/studio/client/features/editor/language.ts",
-          "packages/drizzler/src/studio/client/features/editor/monaco.ts",
-          "packages/drizzler/src/studio/client/features/editor/monaco-features.ts",
-          "packages/drizzler/src/studio/client/features/query/touched.ts",
-          "packages/drizzler/src/studio/client/features/schema/saved-diagram.ts",
-          "packages/drizzler/src/studio/client/features/sql/analysis.ts",
-          "packages/drizzler/src/studio/client/lib/events.ts",
-          "packages/drizzler/src/studio/client/lib/store.ts",
+          "packages/drizzler/src/studio/{components,features,hooks,lib,routes}/**/*.test.ts",
+          "packages/drizzler/src/studio/hooks/**",
+          "packages/drizzler/src/studio/features/editor/language.ts",
+          "packages/drizzler/src/studio/features/editor/monaco.ts",
+          "packages/drizzler/src/studio/features/editor/monaco-features.ts",
+          "packages/drizzler/src/studio/features/query/touched.ts",
+          "packages/drizzler/src/studio/features/schema/saved-diagram.ts",
+          "packages/drizzler/src/studio/features/sql/analysis.ts",
+          "packages/drizzler/src/studio/lib/client.ts",
+          "packages/drizzler/src/studio/lib/events.ts",
+          "packages/drizzler/src/studio/lib/store.ts",
         ],
         rules: {
           "custom/domain-no-nondeterminism": "off",
@@ -759,7 +765,7 @@ export default defineConfig({
       // ---------------------------------------------------------------------
       {
         // Failures are Effect failures with a name, never exceptions; data is plain objects.
-        files: ["packages/drizzler/src/studio/server/**"],
+        files: ["packages/drizzler/src/studio/api/**"],
         rules: {
           "custom/no-throw": "error",
           "custom/no-try-catch": "error",
@@ -775,7 +781,7 @@ export default defineConfig({
       },
       {
         // A handler maps HTTP to one usecase: validated input in, a parsed body or a problem out.
-        files: ["packages/drizzler/src/studio/server/handlers/**"],
+        files: ["packages/drizzler/src/studio/api/handlers/**"],
         rules: {
           "custom/handler-one-usecase": "error",
           "custom/handler-request-valid": "error",
@@ -800,7 +806,7 @@ export default defineConfig({
       },
       {
         // A usecase owns one request: it composes services and domain, never another usecase.
-        files: ["packages/drizzler/src/studio/server/usecases/**"],
+        files: ["packages/drizzler/src/studio/api/usecases/**"],
         rules: {
           "custom/no-usecase-to-usecase": "error",
           "custom/require-sequence-diagram": "error",
@@ -817,7 +823,7 @@ export default defineConfig({
       },
       {
         // A service touches one piece of I/O and draws it.
-        files: ["packages/drizzler/src/studio/server/services/**"],
+        files: ["packages/drizzler/src/studio/api/services/**"],
         rules: {
           "custom/no-service-to-service": "error",
           "custom/service-does-io": "error",
@@ -838,7 +844,7 @@ export default defineConfig({
       },
       {
         // Domain is pure: values in, values out.
-        files: ["packages/drizzler/src/studio/server/domain/**"],
+        files: ["packages/drizzler/src/studio/api/domain/**"],
         rules: {
           "custom/domain-import-allowlist": "error",
           "custom/domain-no-nondeterminism": "error",

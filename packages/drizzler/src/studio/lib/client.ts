@@ -1,5 +1,5 @@
 import { hc } from "hono/client";
-import type { schema, diagram, format, docs, db, language, drizzle } from "../../server/index";
+import type { schema, diagram, format, docs, db, language, drizzle } from "../api/index";
 
 type SchemaClient = ReturnType<typeof hc<typeof schema>>;
 
